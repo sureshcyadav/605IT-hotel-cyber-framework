@@ -3,7 +3,7 @@
 **605IT Individual Computing Project** · BSc Computing Science · Coventry University · 2026/27
 **Author:** Suresh Chandra Yadav
 
-> **Status:** project set-up. Waiting for ethics approval, so no tool code yet.
+> **Status:** ethics approved (Coventry University, project P197770, Low Risk, 24 Nov 2026). Literature review complete. Tool build is next.
 
 ## About the project
 
@@ -28,4 +28,10 @@ _To be added when the tool is built._
 
 ## Academic integrity and AI use
 
-All code and report text in this repository are my own work. Any AI use is recorded in my project AI Use Log and declared in the AI Use Statement of my report.
+My supervisor has approved AI assistance for this project, including help with the report and the tool's code. I direct, review and understand all work in this repository. All AI use is recorded in my project AI Use Log and declared in the AI Use Statement of my report.
+
+## Ethics and professional practice
+
+- Ethics approval: Coventry University, project P197770, approved as Low Risk on 24 Nov 2026.
+- Desk-based project: secondary data only, no human participants, no personal data. The tool is tested with fictional hotel data.
+- Professional code: BCS Code of Conduct.
