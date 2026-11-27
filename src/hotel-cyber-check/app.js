@@ -1,18 +1,27 @@
-// app.js - the tool's logic. Step 2: screens and the hotel profile.
+// app.js - the tool's logic.
+// Step 2: screens and the hotel profile. Step 3: self-assessment questions.
 
 // "state" remembers the user's answers while the page is open.
 // It lives only in memory: closing the tab forgets it (privacy by design).
 const state = {
-  profile: {}          // e.g. { cards: "Yes", guestWifi: "No" }
+  profile: {},         // e.g. { cards: "Yes", guestWifi: "No" }
+  answers: {},         // e.g. { C01: "Partly", C02: "No" }
+  questionIndex: 0     // which self-assessment question is on screen
 };
 
-// Show one screen and hide the others.
+const ANSWER_OPTIONS = ["No", "Partly", "Yes"];
+
+// ---------- Screens ----------
+
+// Show one screen and hide the others (single-page app).
 function showScreen(screenId) {
   document.querySelectorAll(".screen").forEach(screen => {
     screen.hidden = (screen.id !== screenId);
   });
   window.scrollTo(0, 0);
 }
+
+// ---------- Step 2: hotel profile ----------
 
 // A profile question is only asked if its "askIf" question was answered Yes.
 function isAsked(question) {
@@ -36,8 +45,23 @@ function applicableControls() {
   return CONTROLS.filter(control => !hidden.has(control.id));
 }
 
-// Draw the profile questions with Yes / No buttons.
+// Make a row of answer buttons. "onChoose" runs when one is clicked.
 // createElement + textContent (not innerHTML) is the safe way to put text on a page.
+function answerButtons(choices, selected, onChoose) {
+  const row = document.createElement("div");
+  row.className = "options";
+  choices.forEach(choice => {
+    const button = document.createElement("button");
+    button.className = "option";
+    button.textContent = choice;
+    if (selected === choice) button.classList.add("selected");
+    button.addEventListener("click", () => onChoose(choice));
+    row.appendChild(button);
+  });
+  return row;
+}
+
+// Draw the profile questions with Yes / No buttons.
 function renderProfile() {
   const box = document.getElementById("profileQuestions");
   box.replaceChildren();                       // clear old content
@@ -50,20 +74,10 @@ function renderProfile() {
     text.textContent = question.text;
     card.appendChild(text);
 
-    const options = document.createElement("div");
-    options.className = "options";
-    ["Yes", "No"].forEach(choice => {
-      const button = document.createElement("button");
-      button.className = "option";
-      button.textContent = choice;
-      if (state.profile[question.id] === choice) button.classList.add("selected");
-      button.addEventListener("click", () => {
-        state.profile[question.id] = choice;
-        renderProfile();                       // redraw: may show or hide follow-up questions
-      });
-      options.appendChild(button);
-    });
-    card.appendChild(options);
+    card.appendChild(answerButtons(["Yes", "No"], state.profile[question.id], choice => {
+      state.profile[question.id] = choice;
+      renderProfile();                         // redraw: may show or hide follow-up questions
+    }));
     box.appendChild(card);
   });
 
@@ -72,21 +86,94 @@ function renderProfile() {
   document.getElementById("profileNextBtn").disabled = !allAnswered;
 }
 
-// Temporary summary for Step 2: proves the filtering works.
-function showAssessment() {
-  const applicable = applicableControls();
-  const hiddenIds = CONTROLS.filter(c => !applicable.includes(c)).map(c => c.id);
-  document.getElementById("applicableSummary").textContent =
-    applicable.length + " of " + CONTROLS.length + " questions apply to your hotel." +
-    (hiddenIds.length ? " Hidden: " + hiddenIds.join(", ") + "." : "");
+// ---------- Step 3: self-assessment ----------
+
+// Draw the current question: progress, tier, question text, answer buttons, standards.
+function renderQuestion() {
+  const list = applicableControls();
+  const control = list[state.questionIndex];
+  const number = state.questionIndex + 1;
+
+  // Progress bar and "Question 3 of 22"
+  document.getElementById("progressBar").style.width = (number / list.length * 100) + "%";
+  document.getElementById("progressText").textContent = "Question " + number + " of " + list.length;
+
+  const card = document.getElementById("questionCard");
+  card.replaceChildren();
+
+  const tag = document.createElement("span");
+  tag.className = "tag " + control.tier;
+  tag.textContent = control.tier;
+  card.appendChild(tag);
+
+  const text = document.createElement("p");
+  text.textContent = control.question;
+  card.appendChild(text);
+
+  card.appendChild(answerButtons(ANSWER_OPTIONS, state.answers[control.id], choice => {
+    state.answers[control.id] = choice;
+    renderQuestion();                          // redraw to show the chosen answer
+  }));
+
+  // Traceability: every question shows where it comes from (criterion C2).
+  const refs = document.createElement("p");
+  refs.className = "refs";
+  refs.textContent = control.id + " · NIST CSF " + control.refs.csf +
+    " · Cyber Essentials: " + control.refs.ce + " · PCI DSS: " + control.refs.pci;
+  card.appendChild(refs);
+
+  // On the last question, "Next" becomes "See results".
+  document.getElementById("questionNextBtn").textContent =
+    (number === list.length) ? "See results" : "Next";
+}
+
+function startAssessment() {
+  state.questionIndex = 0;
+  renderQuestion();
   showScreen("assessment");
 }
 
-// Connect the buttons to the functions above.
+function nextQuestion() {
+  const list = applicableControls();
+  if (state.questionIndex < list.length - 1) {
+    state.questionIndex++;
+    renderQuestion();
+  } else {
+    showResults();
+  }
+}
+
+function previousQuestion() {
+  if (state.questionIndex > 0) {
+    state.questionIndex--;
+    renderQuestion();
+  } else {
+    showScreen("profile");                     // back from question 1 goes to the profile
+  }
+}
+
+// Temporary results for Step 3: shows how many questions were answered.
+// Unanswered questions will count as "No" in Step 4 (scoring rule D22).
+function showResults() {
+  const list = applicableControls();
+  const answered = list.filter(control => state.answers[control.id]).length;
+  document.getElementById("resultsSummary").textContent =
+    "You answered " + answered + " of " + list.length + " questions." +
+    (answered < list.length ? " " + (list.length - answered) + " unanswered will count as No." : "");
+  showScreen("results");
+}
+
+// ---------- Connect the buttons ----------
 document.getElementById("startBtn").addEventListener("click", () => {
   renderProfile();
   showScreen("profile");
 });
 document.getElementById("profileBackBtn").addEventListener("click", () => showScreen("welcome"));
-document.getElementById("profileNextBtn").addEventListener("click", showAssessment);
-document.getElementById("assessmentBackBtn").addEventListener("click", () => showScreen("profile"));
+document.getElementById("profileNextBtn").addEventListener("click", startAssessment);
+document.getElementById("questionBackBtn").addEventListener("click", previousQuestion);
+document.getElementById("questionNextBtn").addEventListener("click", nextQuestion);
+document.getElementById("resultsBackBtn").addEventListener("click", () => {
+  state.questionIndex = applicableControls().length - 1;
+  renderQuestion();
+  showScreen("assessment");
+});

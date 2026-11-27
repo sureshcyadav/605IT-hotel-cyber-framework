@@ -28,12 +28,21 @@
       <button id="profileNextBtn" class="btn" disabled>Next</button>
     </section>
 
-    <!-- Screen 3: Self-assessment (built in Step 3) -->
+    <!-- Screen 3: Self-assessment, one question at a time -->
     <section id="assessment" class="screen" hidden>
-      <h1>Self-assessment</h1>
-      <p id="applicableSummary"></p>
-      <p class="small">The questions will appear here in Step 3.</p>
-      <button id="assessmentBackBtn" class="btn ghost">Back</button>
+      <div class="progress"><div id="progressBar" class="progress-bar"></div></div>
+      <p id="progressText" class="small"></p>
+      <div id="questionCard" class="question"></div>
+      <button id="questionBackBtn" class="btn ghost">Back</button>
+      <button id="questionNextBtn" class="btn">Next</button>
+    </section>
+
+    <!-- Screen 4: Results (built in Step 4) -->
+    <section id="results" class="screen" hidden>
+      <h1>Your results</h1>
+      <p id="resultsSummary"></p>
+      <p class="small">Scores and your prioritised action list will appear here in Step 4.</p>
+      <button id="resultsBackBtn" class="btn ghost">Back to questions</button>
     </section>
   </main>
 
