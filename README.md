@@ -28,7 +28,7 @@ _To be added when the tool is built._
 
 ## Academic integrity and AI use
 
-My supervisor has approved AI assistance for this project, including help with the report and the tool's code. I direct, review and understand all work in this repository. All AI use is recorded in my project AI Use Log and declared in the AI Use Statement of my report.
+All AI use in this project is recorded in my AI Use Log and declared in the AI Use Statement of my report.
 
 ## Ethics and professional practice
 

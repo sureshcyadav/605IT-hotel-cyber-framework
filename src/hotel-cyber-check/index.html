@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hotel Cyber Check</title>
+</head>
+<body>
+  <h1>Hotel Cyber Check</h1>
+  <p>Step 1 &ndash; data check: this page only proves that data.js loads correctly.</p>
+
+  <!-- JavaScript will put the list of controls inside this empty box -->
+  <div id="output"></div>
+
+  <!-- Load the data first, then the code that uses it -->
+  <script src="data.js"></script>
+  <script>
+    // Count the controls in each tier
+    const counts = {};
+    TIERS.forEach(tier => {
+      counts[tier] = CONTROLS.filter(control => control.tier === tier).length;
+    });
+
+    // Build one line of HTML for each control
+    const items = CONTROLS.map(control =>
+      "<li><b>" + control.id + "</b> (" + control.tier + ") &ndash; " + control.action + "</li>"
+    );
+
+    // Put everything on the page
+    document.getElementById("output").innerHTML =
+      "<p>Loaded " + CONTROLS.length + " controls: " +
+      counts.Basic + " Basic, " + counts.Intermediate + " Intermediate, " + counts.Advanced + " Advanced.</p>" +
+      "<ol>" + items.join("") + "</ol>";
+  </script>
+</body>
+</html>
