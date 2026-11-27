@@ -4,33 +4,41 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Hotel Cyber Check</title>
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <h1>Hotel Cyber Check</h1>
-  <p>Step 1 &ndash; data check: this page only proves that data.js loads correctly.</p>
+  <header class="topbar">Hotel Cyber Check</header>
 
-  <!-- JavaScript will put the list of controls inside this empty box -->
-  <div id="output"></div>
+  <main>
+    <!-- Screen 1: Welcome -->
+    <section id="welcome" class="screen">
+      <h1>How safe is your hotel online?</h1>
+      <p>Answer about 30 short questions (10&ndash;15 minutes). You will get a score and a list of what to fix first, based on UK and international security standards.</p>
+      <p class="note"><strong>Private by design:</strong> your answers stay on this device. Nothing is sent or stored.</p>
+      <p class="small">Built for small independent hotels with no IT staff. This is a self-check, not a certification.</p>
+      <button id="startBtn" class="btn">Start check</button>
+    </section>
+
+    <!-- Screen 2: Hotel profile -->
+    <section id="profile" class="screen" hidden>
+      <h1>About your hotel</h1>
+      <p class="small">These answers hide questions that do not apply to you.</p>
+      <div id="profileQuestions"></div>
+      <button id="profileBackBtn" class="btn ghost">Back</button>
+      <button id="profileNextBtn" class="btn" disabled>Next</button>
+    </section>
+
+    <!-- Screen 3: Self-assessment (built in Step 3) -->
+    <section id="assessment" class="screen" hidden>
+      <h1>Self-assessment</h1>
+      <p id="applicableSummary"></p>
+      <p class="small">The questions will appear here in Step 3.</p>
+      <button id="assessmentBackBtn" class="btn ghost">Back</button>
+    </section>
+  </main>
 
   <!-- Load the data first, then the code that uses it -->
   <script src="data.js"></script>
-  <script>
-    // Count the controls in each tier
-    const counts = {};
-    TIERS.forEach(tier => {
-      counts[tier] = CONTROLS.filter(control => control.tier === tier).length;
-    });
-
-    // Build one line of HTML for each control
-    const items = CONTROLS.map(control =>
-      "<li><b>" + control.id + "</b> (" + control.tier + ") &ndash; " + control.action + "</li>"
-    );
-
-    // Put everything on the page
-    document.getElementById("output").innerHTML =
-      "<p>Loaded " + CONTROLS.length + " controls: " +
-      counts.Basic + " Basic, " + counts.Intermediate + " Intermediate, " + counts.Advanced + " Advanced.</p>" +
-      "<ol>" + items.join("") + "</ol>";
-  </script>
+  <script src="app.js"></script>
 </body>
 </html>
