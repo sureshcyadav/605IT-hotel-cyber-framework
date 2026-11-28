@@ -1,5 +1,6 @@
 // app.js - the tool's logic.
 // Step 2: screens and the hotel profile. Step 3: self-assessment questions.
+// Step 4: results screen (the scoring itself is in scoring.js).
 
 // "state" remembers the user's answers while the page is open.
 // It lives only in memory: closing the tab forgets it (privacy by design).
@@ -152,14 +153,81 @@ function previousQuestion() {
   }
 }
 
-// Temporary results for Step 3: shows how many questions were answered.
-// Unanswered questions will count as "No" in Step 4 (scoring rule D22).
+// ---------- Step 4: results ----------
+
+// Small helper: make an element with a class and some text.
+function el(tag, className, text) {
+  const element = document.createElement(tag);
+  if (className) element.className = className;
+  if (text !== undefined) element.textContent = text;
+  return element;
+}
+
+// One row of a score table: name, a bar, and "47% (18/38)".
+function scoreRow(name, score, note) {
+  const row = el("div", "score-row");
+  row.appendChild(el("span", "score-name", name));
+  const bar = el("div", "score-bar");
+  const fill = el("div", "score-fill");
+  fill.style.width = (score.percent || 0) + "%";
+  bar.appendChild(fill);
+  row.appendChild(bar);
+  row.appendChild(el("span", "score-value",
+    score.percent === null ? "n/a" : score.percent + "% (" + score.earned + "/" + score.max + ")" + (note || "")));
+  return row;
+}
+
+// Draw the results from the scoring functions. The maths happens in scoring.js;
+// this function only displays what assess() returns (logic separate from display).
 function showResults() {
-  const list = applicableControls();
-  const answered = list.filter(control => state.answers[control.id]).length;
-  document.getElementById("resultsSummary").textContent =
-    "You answered " + answered + " of " + list.length + " questions." +
-    (answered < list.length ? " " + (list.length - answered) + " unanswered will count as No." : "");
+  const result = assess(applicableControls(), state.answers);
+
+  // Hotel level
+  document.getElementById("levelValue").textContent = result.level;
+
+  // Warning for unanswered questions (test FT06)
+  const warning = document.getElementById("unansweredWarning");
+  warning.hidden = result.unanswered.length === 0;
+  warning.textContent = result.unanswered.length + " question(s) not answered (" +
+    result.unanswered.join(", ") + "). They are counted as No.";
+
+  // Tier scores
+  const tierBox = document.getElementById("tierScores");
+  tierBox.replaceChildren();
+  TIERS.forEach(tier => {
+    const score = result.tiers[tier];
+    tierBox.appendChild(scoreRow(tier, score, score.achieved ? " ✓ achieved" : ""));
+  });
+
+  // NIST CSF Function scores
+  const functionBox = document.getElementById("functionScores");
+  functionBox.replaceChildren();
+  Object.keys(FUNCTION_NAMES).forEach(code => {
+    functionBox.appendChild(scoreRow(FUNCTION_NAMES[code], result.functions[code]));
+  });
+
+  // Prioritised action list
+  const actionBox = document.getElementById("actionList");
+  actionBox.replaceChildren();
+  if (result.actions.length === 0) {
+    actionBox.appendChild(el("p", "note", "No actions: every applicable control is in place. Review your answers again in 12 months."));
+  }
+  result.actions.forEach((control, index) => {
+    const answer = state.answers[control.id];
+    const item = el("li", "action");
+    const head = el("p", "action-head");
+    head.appendChild(el("span", "tag " + control.tier, control.tier));
+    head.appendChild(el("span", "answer-badge " + (answer || "No"), answer || "Not answered"));
+    item.appendChild(head);
+    item.appendChild(el("p", "action-text", (index + 1) + ". " + control.action));
+    item.appendChild(el("p", "small", "Why: reduces " +
+      control.threats.map(id => THREATS[id].name.charAt(0).toLowerCase() + THREATS[id].name.slice(1)).join("; ") +
+      " (priority " + controlPriority(control) + ")."));
+    item.appendChild(el("p", "refs", control.id + " · NIST CSF " + control.refs.csf +
+      " · Cyber Essentials: " + control.refs.ce + " · PCI DSS: " + control.refs.pci));
+    actionBox.appendChild(item);
+  });
+
   showScreen("results");
 }
 
@@ -176,4 +244,11 @@ document.getElementById("resultsBackBtn").addEventListener("click", () => {
   state.questionIndex = applicableControls().length - 1;
   renderQuestion();
   showScreen("assessment");
+});
+document.getElementById("printBtn").addEventListener("click", () => window.print());
+document.getElementById("restartBtn").addEventListener("click", () => {
+  state.profile = {};                          // forget everything (privacy by design)
+  state.answers = {};
+  state.questionIndex = 0;
+  showScreen("welcome");
 });

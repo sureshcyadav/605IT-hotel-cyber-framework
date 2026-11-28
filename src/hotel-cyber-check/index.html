@@ -37,17 +37,37 @@
       <button id="questionNextBtn" class="btn">Next</button>
     </section>
 
-    <!-- Screen 4: Results (built in Step 4) -->
+    <!-- Screen 4: Results -->
     <section id="results" class="screen" hidden>
       <h1>Your results</h1>
-      <p id="resultsSummary"></p>
-      <p class="small">Scores and your prioritised action list will appear here in Step 4.</p>
-      <button id="resultsBackBtn" class="btn ghost">Back to questions</button>
+      <div class="level-box">
+        <p class="small">Your hotel's security level</p>
+        <p id="levelValue" class="level-value"></p>
+        <p class="small">A level is reached only when every control in it, and in every level below it, is fully in place.</p>
+      </div>
+      <p id="unansweredWarning" class="warning" hidden></p>
+
+      <h2>Scores by level</h2>
+      <div id="tierScores"></div>
+
+      <h2>Scores by NIST CSF Function</h2>
+      <div id="functionScores"></div>
+
+      <h2>What to fix first</h2>
+      <ol id="actionList" class="actions"></ol>
+
+      <p class="small">This is a self-check, not a certification. Your answers were never sent or saved.</p>
+      <div class="no-print">
+        <button id="resultsBackBtn" class="btn ghost">Back to questions</button>
+        <button id="printBtn" class="btn">Print / save as PDF</button>
+        <button id="restartBtn" class="btn ghost">Start again</button>
+      </div>
     </section>
   </main>
 
   <!-- Load the data first, then the code that uses it -->
   <script src="data.js"></script>
+  <script src="scoring.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
