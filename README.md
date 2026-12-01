@@ -3,7 +3,9 @@
 **605IT Individual Computing Project** · BSc Computing Science · Coventry University · 2026/27
 **Author:** Suresh Chandra Yadav · **Supervisor:** Mr Hossam Youssef
 
-> **Status (29 Nov 2026):** tool complete (feature freeze 29 Nov). Functional tests passed (23 of 23 checks). Attack-scenario evaluation complete (41 of 41 checks): the Basic tier interrupts 5 of 6 documented attack paths. Next: Cyber Essentials gap analysis, baseline comparison, then the report write-up.
+**▶ Try the tool live:** https://sureshcyadav.github.io/605IT-hotel-cyber-framework/src/hotel-cyber-check/
+
+> **Status (1 Dec 2026):** tool complete (feature freeze 29 Nov) and published on GitHub Pages. Functional tests passed (23 of 23 checks). Attack-scenario evaluation complete (41 of 41 checks): the Basic tier interrupts 5 of 6 documented attack paths. Cyber Essentials gap analysis complete: 27 of 30 requirements covered (90%) after rewording 7 Basic questions. Next: baseline comparison, then the report write-up.
 
 ---
 
@@ -44,9 +46,13 @@ The project follows the Design Science Research Methodology (Peffers et al., 200
 
 ## How to run the tool
 
-No installation, account or internet connection is needed.
+No installation or account is needed.
 
-**Option 1: open the file**
+**Option 0: use the live version**
+
+Open https://sureshcyadav.github.io/605IT-hotel-cyber-framework/src/hotel-cyber-check/ in any modern browser, on a computer or phone. The site is served over HTTPS by GitHub Pages. It is a static site: the browser downloads the files and does all the work, so answers still never leave the device.
+
+**Option 1: open the file (works offline)**
 1. Download or clone this repository.
 2. Open `src/hotel-cyber-check/index.html` in a modern browser (Chrome, Edge or Firefox).
 
@@ -84,6 +90,8 @@ Both tests load the same `data.js` and `scoring.js` as the browser, so they test
 | T12 | Lost/stolen laptop or unlocked reception PC | Interrupted (defence in depth) |
 | T13 | Shared or reused password (including a former staff member) | Interrupted (defence in depth) |
 
+**Cyber Essentials gap analysis (T04):** all 30 requirements of the five Cyber Essentials v3.3 controls were mapped against the framework, using verdict rules fixed in advance (D28). Before the fix: 15 Covered, 11 Partly, 4 Gap. Seven Basic questions were then reworded so the owner is asked about every requirement (D29), with no new controls and no change to the scoring. After: 27 of 30 Covered (90%), 1 Partly and 2 Gaps, which are reported as limitations. The functional and scenario tests were re-run with the same results.
+
 The outcome rules were fixed before the results were looked at, to avoid confirmation bias. Full results, with evidence, are in the project's Testing Log.
 
 ## Repository structure
@@ -119,6 +127,7 @@ The full reasons are in the project's Decision Log.
 - Threat scores reflect one assessor's judgement. A ±1 sensitivity check shows that 8 of 10 risk bands could change, which affects the order of actions.
 - A self-assessment depends on honest, accurate answers, and it is not a certification.
 - Supplier (third-party) breaches can only be detected and recovered from, not prevented, by a small hotel (T05).
+- Three Cyber Essentials requirements are not fully covered by the owner questions (F4 partly; F5 and F6 not covered), so passing the tool's Basic tier does not mean a hotel would pass Cyber Essentials (T04).
 
 ## Academic integrity and AI use
 
