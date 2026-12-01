@@ -1,6 +1,7 @@
 // app.js - the tool's logic.
 // Step 2: screens and the hotel profile. Step 3: self-assessment questions.
 // Step 4: results screen (the scoring itself is in scoring.js).
+// Step 7 (1 Dec 2026): usability and accessibility fixes UX1-UX5 from the heuristic evaluation (T15, D30).
 
 // "state" remembers the user's answers while the page is open.
 // It lives only in memory: closing the tab forgets it (privacy by design).
@@ -56,6 +57,9 @@ function answerButtons(choices, selected, onChoose) {
     button.className = "option";
     button.textContent = choice;
     if (selected === choice) button.classList.add("selected");
+    // Fix UX4 (accessibility): colour alone does not tell a screen reader which
+    // answer is chosen. aria-pressed marks the button as a toggle that is on or off.
+    button.setAttribute("aria-pressed", selected === choice ? "true" : "false");
     button.addEventListener("click", () => onChoose(choice));
     row.appendChild(button);
   });
@@ -115,6 +119,10 @@ function renderQuestion() {
     state.answers[control.id] = choice;
     renderQuestion();                          // redraw to show the chosen answer
   }));
+
+  // Fix UX2: say what "Partly" means, so owners answer multi-part questions consistently.
+  card.appendChild(el("p", "hint",
+    "Partly = some of this is in place, or only on some devices or accounts."));
 
   // Traceability: every question shows where it comes from (criterion C2).
   const refs = document.createElement("p");
@@ -185,6 +193,11 @@ function showResults() {
   // Hotel level
   document.getElementById("levelValue").textContent = result.level;
 
+  // Fix UX5: date the results, so a printed or saved copy shows when the check was done
+  // (the tool advises a review in 12 months). en-GB gives "1 December 2026".
+  document.getElementById("checkedDate").textContent = "Checked on " +
+    new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+
   // Warning for unanswered questions (test FT06)
   const warning = document.getElementById("unansweredWarning");
   warning.hidden = result.unanswered.length === 0;
@@ -247,6 +260,9 @@ document.getElementById("resultsBackBtn").addEventListener("click", () => {
 });
 document.getElementById("printBtn").addEventListener("click", () => window.print());
 document.getElementById("restartBtn").addEventListener("click", () => {
+  // Fix UX1 (error prevention): one tap used to wipe every answer with no undo.
+  // confirm() asks first; Cancel returns false and nothing is cleared.
+  if (!confirm("This clears all your answers. Start again?")) return;
   state.profile = {};                          // forget everything (privacy by design)
   state.answers = {};
   state.questionIndex = 0;

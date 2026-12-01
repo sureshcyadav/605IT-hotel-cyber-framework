@@ -5,7 +5,7 @@
 
 **▶ Try the tool live:** https://sureshcyadav.github.io/605IT-hotel-cyber-framework/src/hotel-cyber-check/
 
-> **Status (1 Dec 2026):** tool complete (feature freeze 29 Nov) and published on GitHub Pages. Functional tests passed (23 of 23 checks). Attack-scenario evaluation complete (41 of 41 checks): the Basic tier interrupts 5 of 6 documented attack paths. Cyber Essentials gap analysis complete: 27 of 30 requirements covered (90%) after rewording 7 Basic questions. Next: baseline comparison, then the report write-up.
+> **Status (1 Dec 2026):** tool complete (feature freeze 29 Nov) and published on GitHub Pages. Functional tests passed (23 of 23 checks). Attack-scenario evaluation complete (41 of 41 checks): the Basic tier interrupts 5 of 6 documented attack paths. Cyber Essentials gap analysis complete: 27 of 30 requirements covered (90%) after rewording 7 Basic questions. Heuristic evaluation complete: 9 usability problems found, the 5 rated minor or major fixed in the screen code only (no change to the framework or scoring). Next: baseline comparison, then the report write-up.
 
 ---
 
@@ -92,6 +92,8 @@ Both tests load the same `data.js` and `scoring.js` as the browser, so they test
 
 **Cyber Essentials gap analysis (T04):** all 30 requirements of the five Cyber Essentials v3.3 controls were mapped against the framework, using verdict rules fixed in advance (D28). Before the fix: 15 Covered, 11 Partly, 4 Gap. Seven Basic questions were then reworded so the owner is asked about every requirement (D29), with no new controls and no change to the scoring. After: 27 of 30 Covered (90%), 1 Partly and 2 Gaps, which are reported as limitations. The functional and scenario tests were re-run with the same results.
 
+**Heuristic evaluation (T15):** the screens were checked against Nielsen's 10 usability heuristics and WCAG (Web Content Accessibility Guidelines) 2.2, and each problem was rated on Nielsen's 0–4 severity scale. 9 problems were found (none rated 4). The 5 rated 2 or 3 were fixed in the screen code only (D30): a confirmation before "Start again", a hint explaining "Partly", a visible keyboard focus outline, `aria-pressed` so screen readers know which answer is chosen, and a date on the printed results. Re-test (T16): all 5 checks passed and both test scripts gave the same results. Full write-up: [`docs/heuristic-evaluation.md`](docs/heuristic-evaluation.md).
+
 The outcome rules were fixed before the results were looked at, to avoid confirmation bias. Full results, with evidence, are in the project's Testing Log.
 
 ## Repository structure
@@ -108,7 +110,7 @@ The outcome rules were fixed before the results were looked at, to avoid confirm
 │   ├── oracle-test.js     Functional tests against hand-worked expected results
 │   └── scenario-test.js   Attack-scenario evaluation
 ├── evidence/          Screenshots used in the report
-└── docs/              Framework documents and design notes
+└── docs/              Framework documents and design notes (heuristic-evaluation.md)
 ```
 
 ## Key design decisions
@@ -124,6 +126,7 @@ The full reasons are in the project's Decision Log.
 ## Limitations
 
 - The tool has not been tested with real hotels, so its usability and real-world effectiveness are not measured. This is planned as future work; the project is desk-based by ethics approval.
+- The heuristic evaluation had one evaluator, who is also the developer; Nielsen advises about three. Keyboard and screen-reader focus is not moved when the screen changes (UX7, future work), and some questions ask about more than one thing (UX6).
 - Threat scores reflect one assessor's judgement. A ±1 sensitivity check shows that 8 of 10 risk bands could change, which affects the order of actions.
 - A self-assessment depends on honest, accurate answers, and it is not a certification.
 - Supplier (third-party) breaches can only be detected and recovered from, not prevented, by a small hotel (T05).

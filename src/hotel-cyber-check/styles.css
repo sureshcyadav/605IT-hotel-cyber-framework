@@ -23,6 +23,11 @@ h1 { font-size: 1.4rem; margin-top: 0; }
 .tag.Intermediate { background: #fef3c7; color: #b45309; }
 .tag.Advanced { background: #ede9fe; color: #6d28d9; }
 .refs { color: #6b7280; font-size: 0.8rem; margin-top: 10px; }
+.question p.hint { font-weight: 400; color: #4b5563; font-size: 0.85rem; margin: 8px 0 0; }
+
+/* Fix UX3 (accessibility, WCAG 2.4.7 Focus Visible): show which button the keyboard is on.
+   :focus-visible shows the outline for keyboard users only, not on every mouse click. */
+.btn:focus-visible, .option:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
 
 /* Step 4: results screen */
 h2 { font-size: 1.1rem; margin: 20px 0 8px; }
